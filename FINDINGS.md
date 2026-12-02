@@ -49,3 +49,5 @@ Found by building against `teme-dev` at Teme `main` (contracts 1.0.0, the site r
 **W8. An area's rows have only five built-in actions.** Edit, duplicate, enable, disable and delete. Junction wanted "Resend" and "Send test". *Did:* Duplicate on a log row resends it, and a box on the endpoint form sends a test.
 
 **W9. An area form has no secret field.** Junction's per-endpoint secret is a text field, readable by anyone who holds the manage permission (DECISIONS 12). A write-only secret field would let the form show "set" and never the value.
+
+Rechecked on Teme 1.9.1: the runtime secret store does not change the admin form. The `Saved` contract returns only an ID and a changed flag, so Junction cannot show a new secret only after creation or rotation. This is tracked in [Teme #464](https://github.com/temecms/teme/issues/464#issuecomment-7340401386). Until that support lands, the existing form still displays the secret to endpoint managers, and the one-time display remains a release blocker.
