@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Makes, locks and unlocks endpoints' signing secrets.
+ * Locks and unlocks endpoints' signing secrets.
  *
  * @package   KraftySprouts\Junction
  * @author    Krafty Sprouts Media, LLC
@@ -19,24 +19,14 @@ use Illuminate\Support\Facades\Crypt;
 
 /**
  * Keeps each endpoint's signing secret encrypted at rest with the site's
- * own key, and makes new secrets from the system's random source.
+ * own key.
  *
  * @since 1.0.0
  */
 final class SecretBox
 {
-    /** What every secret Junction makes starts with, so people can tell one. @since 1.0.0 */
-    public const string PREFIX = 'jcsec_';
-
-    /**
-     * A new secret: the prefix and 48 hexadecimal characters (192 bits).
-     *
-     * @since 1.0.0
-     */
-    public static function generate(): string
-    {
-        return self::PREFIX.bin2hex(random_bytes(24));
-    }
+    /** The fewest characters a signing secret may have. @since 1.0.0 */
+    public const int SHORTEST = 16;
 
     /**
      * The secret encrypted for the table.

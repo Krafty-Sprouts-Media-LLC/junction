@@ -5,12 +5,18 @@
     "license": "GPL-2.0-or-later",
     "authors": [
         {
-            "name": "Krafty Sprouts Media, LLC"
+            "name": "Krafty Sprouts Media, LLC",
+            "homepage": "https://kraftysprouts.com"
         }
     ],
+    "support": {
+        "issues": "https://github.com/Krafty-Sprouts-Media-LLC/junction/issues",
+        "docs": "https://github.com/Krafty-Sprouts-Media-LLC/junction#readme",
+        "security": "https://github.com/Krafty-Sprouts-Media-LLC/junction/security"
+    },
     "require": {
         "php": "^8.4",
-        "teme/contracts": "*"
+        "teme/contracts": "^1.30"
     },
     "autoload": {
         "psr-4": {

@@ -6,7 +6,7 @@
     "description": "Sends the site's events, signed, to Make, Zapier, n8n, Pipedream or any webhook address an administrator adds and agrees to.",
     "version": "1.0.0",
     "requires": {
-        "teme": "^1.0"
+        "teme": "^1.30"
     },
     "plugin": "KraftySprouts\\Junction\\Junction",
     "capabilities": [
@@ -429,7 +429,7 @@
                                     "type": "text",
                                     "label": "Signing secret",
                                     "maxLength": 128,
-                                    "description": "Junction signs every delivery with this secret. Leave it empty and Junction makes one when you save; copy it into the receiving app. Empty it again to make a new one."
+                                    "description": "Junction signs every delivery with this. Type 16 to 128 random characters, and give the receiving app the same ones. It is never shown again: leave the box empty to keep the saved one."
                                 },
                                 {
                                     "key": "send_test",

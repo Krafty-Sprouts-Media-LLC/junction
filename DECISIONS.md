@@ -30,7 +30,7 @@ Each decision, and why. Made without stopping to ask, as the brief said.
 
 **11. `HMAC-SHA256(secret, timestamp + "." + body)`, sent as `sha256=<hex>`.** The same shape Stripe and others use, so receiver code is easy to find and to trust. The timestamp is in the signature so a captured delivery can't be replayed later; receivers refuse a timestamp more than 5 minutes old. Headers are `X-Junction-Signature`, `X-Junction-Timestamp`, `X-Junction-Delivery` and `X-Junction-Event`.
 
-**12. Secrets.** Each endpoint's secret is made by Junction (`jcsec_` and 48 hex characters, 192 bits from the system's random source) and kept encrypted in its row with the site's own key. Teme's secret setting type can't hold one secret per endpoint, and area forms have no secret field (FINDINGS W9), so the secret is shown in plain text on the endpoint form, to people who hold Junction's manage permission, so they can copy it into the receiving app. If the site's key is lost, the secret reads as empty and signing fails loudly rather than sending an unsigned delivery. No real secret or address is in any file or test; tests use made-up values.
+**12. Secrets.** A person types each endpoint's secret, 16 to 128 characters. It is kept encrypted in the endpoint's row with the site's own key, and no screen shows it again: a blank box keeps the saved one, and a copied endpoint has none until a person gives it one. An endpoint with no secret, or one the site's key can't open, sends nothing: the delivery fails at once and says why. Junction doesn't make the secret itself, because an area form can't show a made value once unless Teme keeps it (FINDINGS W9). No real secret or address is in any file or test; tests use made-up values.
 
 ## Hosts
 
@@ -40,16 +40,16 @@ Each decision, and why. Made without stopping to ask, as the brief said.
 
 ## Notices
 
-**15. The paused notice goes to the person the job runs as.** A plugin can't list everyone who manages plugins (FINDINGS W2), so the notice kind is for people who manage plugins and is sent to the administrator who enabled Junction. Junction's Overview shows paused endpoints to everyone with access.
+**15. The paused notice goes to everyone who manages plugins,** through `Notices::sendToAudience()` (developer kit 1.9). Junction's Overview shows paused endpoints to everyone with access.
 
 ## Storage and tests
 
 **16. Own tables only, through the query builder, in one place.** Four tables, all prefixed `junction_` and listed under `owns`; every query lives in the three classes under `src/Storage`, so a Laravel upgrade touches three files. Payloads are `json` columns, not `jsonb`, so key order is kept.
 
-**17. Tests on PostgreSQL only.** Tests use Teme's testing kit against a Docker PostgreSQL 18 named `junction-postgres` on port 5462 and a Valkey named `junction-valkey` on 6392, database `junction_test`. I started both for this work, so they are Junction's alone; stop them with `docker stop junction-postgres junction-valkey`. Teme's own test containers weren't running.
+**17. Tests on PostgreSQL only.** Tests use Teme's testing kit, inside the Teme site this folder sits in (or `TEME_PATH`), against a PostgreSQL 18 on port 5432 with a database of their own, `junction_test`. Never point them at a site's database.
 
 **18. Calls to the area class are direct.** Teme's kit can't open or call a plugin's admin area (FINDINGS K2), so the area tests call `JunctionArea` as core would, with the same `AreaContext`. The hooks the kit can't fire (comments, media, scheduling, restore, delete) are tested through a fake `Hooks` that hands each listener a real hook object.
 
-**19. The development site was not changed.** The brief said to pull Teme's latest `main` in `teme-dev` and add this folder to `TEME_PLUGIN_PATHS` only when no other session was using it. Other sessions were running against it throughout, so I did neither. Junction's tests run inside teme-dev's code without changing it. Trying Junction there is a step for REPORT.md.
+**19. No separate development site.** Junction is built and tested in the workshop of one Teme site, whose code it never changes.
 
 **20. Line endings.** The files are written with LF and `.gitattributes` says so, so Windows checkouts don't churn.

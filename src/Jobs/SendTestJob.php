@@ -60,7 +60,7 @@ final readonly class SendTestJob implements JobHandler
 
         foreach ($ids as $done => $id) {
             $context->progress($done, count($ids), __('Sending test events'));
-            $this->sender->sendOne($id, $context->personId());
+            $this->sender->sendOne($id);
         }
 
         $context->progress(count($ids), count($ids), trans_choice('{0} No endpoint is on.|{1} Sent one test event.|[2,*] Sent :count test events.', count($ids), ['count' => count($ids)]));

@@ -21,7 +21,7 @@ use KraftySprouts\Junction\Events\EventNames;
 /**
  * An endpoint an administrator added: its address, the events and items it
  * takes, the format and fields it is sent, and its signing secret in plain
- * text, read only while a delivery is signed or its form is open.
+ * text, or empty when it has none that can be read. No screen shows it.
  *
  * @since 1.0.0
  */

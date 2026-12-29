@@ -126,7 +126,8 @@ final readonly class JunctionArea implements PluginArea
                 'timeout' => $endpoint->timeout,
                 'events' => $endpoint->events,
                 'types' => $endpoint->types,
-                'secret' => $endpoint->secret,
+                // Write-only: a blank box keeps the saved secret, and no screen shows it.
+                'secret' => '',
                 'send_test' => false,
             ];
         }
@@ -187,7 +188,7 @@ final readonly class JunctionArea implements PluginArea
 
         if ($record === self::ENDPOINT) {
             $changed = match ($action) {
-                'enable' => $this->endpoints->switch($ids, true),
+                'enable' => $this->turnOn($ids),
                 'disable' => $this->endpoints->switch($ids, false),
                 'duplicate' => count($this->endpoints->duplicate($ids, __('(copy)'))),
                 'delete' => $this->endpoints->delete($ids),
@@ -204,6 +205,29 @@ final readonly class JunctionArea implements PluginArea
         };
 
         return new Saved($ids[0], $changed > 0);
+    }
+
+    /**
+     * Turns endpoints on, or none of them when one has no signing secret,
+     * as a copy hasn't until a person gives it one.
+     *
+     * @param  list<string>  $ids
+     *
+     * @throws WriteRefused naming the first endpoint with no secret
+     *
+     * @since 1.0.0
+     */
+    private function turnOn(array $ids): int
+    {
+        foreach ($ids as $id) {
+            $endpoint = $this->endpoints->find($id);
+
+            if ($endpoint !== null && $endpoint->secret === '') {
+                throw new WriteRefused(__('Open “:name” and give it a signing secret first.', ['name' => $endpoint->name]));
+            }
+        }
+
+        return $this->endpoints->switch($ids, true);
     }
 
     /**
@@ -260,7 +284,12 @@ final readonly class JunctionArea implements PluginArea
             throw new WriteRefused(__('Choose at least one event.'));
         }
 
-        $secret = trim((string) ($values['secret'] ?? $current->secret ?? ''));
+        $typed = trim((string) ($values['secret'] ?? ''));
+        $secret = $typed === '' ? ($current->secret ?? '') : $typed;
+
+        if ($secret === '' || ($typed !== '' && mb_strlen($typed) < SecretBox::SHORTEST)) {
+            throw new WriteRefused(__('Give the endpoint a signing secret of at least :count characters.', ['count' => SecretBox::SHORTEST]));
+        }
 
         return [
             'name' => mb_substr($name, 0, 80),
@@ -277,7 +306,7 @@ final readonly class JunctionArea implements PluginArea
             'categories' => $current->categories ?? [],
             'tags' => $current->tags ?? [],
             'fields' => $current->fields ?? [],
-            'secret' => $secret === '' ? SecretBox::generate() : mb_substr($secret, 0, 128),
+            'secret' => mb_substr($secret, 0, 128),
         ];
     }
 
@@ -313,6 +342,7 @@ final readonly class JunctionArea implements PluginArea
     private function endpointRow(Endpoint $endpoint): Row
     {
         $state = match (true) {
+            $endpoint->secret === '' => Cell::badge(__('Needs a secret'), 'warn'),
             $endpoint->pausedAt !== null => Cell::badge(__('Paused'), 'warn'),
             $endpoint->enabled => Cell::badge(__('On'), 'ok'),
             default => Cell::badge(__('Off'), 'neutral'),

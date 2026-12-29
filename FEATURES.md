@@ -17,7 +17,7 @@ Each feature of the brief, marked:
 | Filter by content type | Built |
 | Filter by category or tag | Planned, 1.1 |
 | The administrator agrees to each outside host | Teme already does this (`hostsFrom`): an address is listed under Settings › Junction, where saving a new host asks for agreement. Every real host is agreed by the administrator: none is agreed in advance. The endpoint form accepts only a host already agreed to under Settings. Teme makes a plugin name one fixed host to enable it, so Junction names an unreachable placeholder, `junction.invalid` (FINDINGS H1). Teme's area forms can't take `hostsFrom` themselves, so that is two steps instead of one (FINDINGS W7). |
-| A secret for each endpoint, made by Junction | Built |
+| A secret for each endpoint, typed by a person and never shown again | Built |
 | Pause, copy and delete endpoints | Built |
 
 ## 2. Events
@@ -36,7 +36,7 @@ Each feature of the brief, marked:
 
 | Feature | State |
 |---|---|
-| JSON, documented for each event | Built; its documentation is **not written yet** (README.md is still to do, REPORT.md) |
+| JSON, documented for each event | Built, and documented in README.md |
 | An item's id, type, title, address, status, language, dates, terms | Built |
 | An item's excerpt | Built: its excerpt field, or the first 55 words of its body |
 | The author's name | Built for items that credit someone; otherwise `null`. Teme doesn't give the item's owner to plugins (FINDINGS W5). |
@@ -52,7 +52,7 @@ Each feature of the brief, marked:
 | A secret for each endpoint | Built, kept encrypted with the site's key |
 | A timestamp and an HMAC-SHA256 signature on every delivery | Built |
 | A delivery id, the same on every retry, so receivers can ignore duplicates | Built |
-| Verification examples for Make, Zapier and n8n | **Not written yet**: README.md is still to do (REPORT.md). The signing itself is built and tested. |
+| Verification examples | Built: PHP and Node.js, in README.md |
 
 ## 5. Delivery
 
@@ -63,7 +63,7 @@ Each feature of the brief, marked:
 | Retries with growing waits, up to a limit | Built: 1 minute, 5 minutes, 30 minutes, 2 hours, then 6 hours; 6 tries by default; the limit is a setting |
 | Marked failed when the tries are used | Built |
 | An endpoint paused after repeated failures | Built: 10 in a row by default; saving or turning on the endpoint starts it |
-| A notice to administrators | Built through Teme's notices, **not verified**: the send raises no error, but no notice appeared in a test (FINDINGS K4), so it needs checking on a real site. It goes to the administrator the work runs as, since a plugin can't list everyone who manages plugins (FINDINGS W2). The pause itself is tested. |
+| A notice to the people who manage plugins | Built, and tested as far as the inbox. Its email and its button haven't been checked on a real site (FINDINGS K4). |
 | Deliveries run as the administrator who enabled Junction | Teme already does this (scheduled jobs) |
 
 ## 6. The delivery log
@@ -79,7 +79,7 @@ Each feature of the brief, marked:
 
 | Feature | State |
 |---|---|
-| Apps into Teme | Teme already does this: the management API at `/api/manage/v1`. Junction builds no inbound webhook. The README, still to be written, will show how a Make or Zapier scenario uses it. |
+| Apps into Teme | Teme already does this: the management API at `/api/manage/v1`. Junction builds no inbound webhook. README.md links to its guide. |
 
 ## 8. Import from WordPress
 

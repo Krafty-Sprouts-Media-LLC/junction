@@ -1,11 +1,11 @@
 <?php
 
 /**
- * Test bootstrap: loads the development site's autoloader, then Junction's
- * own classes, so the kit's tests and the plain unit tests both find them.
+ * Test bootstrap: loads a Teme site's autoloader, then Junction's own
+ * classes, so the kit's tests and the plain unit tests both find them.
  *
- * The development site is found through TEME_DEV_PATH, or beside this
- * package as ../teme-dev.
+ * The site is found through TEME_PATH, or as the one this folder sits in
+ * (<site>/workshop/plugins/junction).
  *
  * @package   KraftySprouts\Junction
  * @author    Krafty Sprouts Media, LLC
@@ -17,10 +17,10 @@
 declare(strict_types=1);
 use Composer\Autoload\ClassLoader;
 
-$teme = getenv('TEME_DEV_PATH') ?: dirname(__DIR__, 2).'/teme-dev';
+$teme = getenv('TEME_PATH') ?: dirname(__DIR__, 4);
 
 if (! is_file($teme.'/vendor/autoload.php')) {
-    fwrite(STDERR, "Junction's tests need a Teme checkout: set TEME_DEV_PATH, or keep one at ../teme-dev.\n");
+    fwrite(STDERR, "Junction's tests need a Teme checkout: set TEME_PATH to its folder.\n");
     exit(1);
 }
 

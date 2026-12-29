@@ -15,7 +15,6 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\DB;
 use KraftySprouts\Junction\Area\JunctionArea;
-use KraftySprouts\Junction\Endpoints\SecretBox;
 use KraftySprouts\Junction\Storage\DeliveryStore;
 use KraftySprouts\Junction\Storage\EndpointStore;
 use KraftySprouts\Junction\Storage\EventStore;
@@ -46,26 +45,60 @@ beforeEach(function (): void {
         'timeout' => 10,
         'events' => ['item.published'],
         'types' => [],
-        'secret' => '',
+        'secret' => Junctions::SECRET,
         'send_test' => false,
         ...$overrides,
     ];
 });
 
-it('saves a new endpoint with a fresh secret, kept encrypted', function (): void {
+it('keeps a new endpoint\'s secret encrypted, and never hands it back to the form', function (): void {
     $saved = $this->area->save('endpoint', null, ($this->form)(), $this->context);
 
     $values = $this->area->values('endpoint', $saved->id, $this->context);
-    expect($values['secret'])->toStartWith(SecretBox::PREFIX)
-        ->and($values['name'])->toBe('Make: new posts')
+    expect($values['name'])->toBe('Make: new posts')
         ->and($values['send_test'])->toBeFalse()
-        ->and(DB::table(EndpointStore::TABLE)->value('secret'))->not->toContain($values['secret']);
+        ->and(json_encode($values))->not->toContain(Junctions::SECRET)
+        ->and(DB::table(EndpointStore::TABLE)->value('secret'))->not->toContain(Junctions::SECRET)
+        ->and((new EndpointStore)->find($saved->id)->secret)->toBe(Junctions::SECRET);
 });
 
-it('keeps a secret typed in', function (): void {
-    $saved = $this->area->save('endpoint', null, ($this->form)(['secret' => 'my-own-made-up-secret-for-tests']), $this->context);
+it('keeps the saved secret when the box is left blank, and replaces it when one is typed', function (): void {
+    $id = $this->area->save('endpoint', null, ($this->form)(), $this->context)->id;
 
-    expect((new EndpointStore)->find($saved->id)->secret)->toBe('my-own-made-up-secret-for-tests');
+    $this->area->save('endpoint', $id, ($this->form)(['name' => 'Renamed', 'secret' => '']), $this->context);
+    expect((new EndpointStore)->find($id)->secret)->toBe(Junctions::SECRET);
+
+    $this->area->save('endpoint', $id, ($this->form)(['secret' => 'another-made-up-secret-for-tests']), $this->context);
+    expect((new EndpointStore)->find($id)->secret)->toBe('another-made-up-secret-for-tests');
+});
+
+it('refuses an endpoint with no signing secret, or a short one', function (string $secret): void {
+    expect(fn () => $this->area->save('endpoint', null, ($this->form)(['secret' => $secret]), $this->context))
+        ->toThrow(WriteRefused::class, '16 characters');
+
+    expect(DB::table(EndpointStore::TABLE)->count())->toBe(0);
+})->with(['blank' => '', 'short' => 'too-short']);
+
+it('gives a copy no secret, and won\'t turn it on until it has one', function (): void {
+    $endpoint = Junctions::endpoint();
+    $this->area->act('endpoint', 'duplicate', [$endpoint->id], $this->context);
+    $store = new EndpointStore;
+    $copy = $store->find((string) DB::table(EndpointStore::TABLE)->where('id', '!=', $endpoint->id)->value('id'));
+
+    expect($copy->secret)->toBe('')
+        ->and($copy->enabled)->toBeFalse()
+        ->and(fn () => $this->area->act('endpoint', 'enable', [$copy->id], $this->context))->toThrow(WriteRefused::class, 'signing secret')
+        ->and($store->find($copy->id)->enabled)->toBeFalse();
+});
+
+it('saves and reads an endpoint through Teme\'s own area, without showing the secret', function (): void {
+    $plugin = $this->plugin(junctionFolder())->changeSettings(['endpoint_urls' => [Junctions::URL]]);
+
+    $saved = $plugin->area()->save('endpoint', null, ($this->form)());
+
+    expect(json_encode($plugin->area()->values('endpoint', $saved['id'])))->not->toContain(Junctions::SECRET)
+        ->and($plugin->area()->rows('endpoint')['total'])->toBe(1)
+        ->and((new EndpointStore)->find($saved['id'])->secret)->toBe(Junctions::SECRET);
 });
 
 it('refuses an address whose host was not agreed to', function (): void {

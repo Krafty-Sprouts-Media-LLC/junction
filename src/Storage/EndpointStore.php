@@ -133,7 +133,8 @@ final class EndpointStore
     }
 
     /**
-     * Copies endpoints, each off, named as a copy, with a new secret.
+     * Copies endpoints, each off, named as a copy, with no secret: a person
+     * gives each its own before it can be turned on.
      *
      * @param  list<string>  $ids
      * @return list<string> the copies' IDs
@@ -163,7 +164,7 @@ final class EndpointStore
                 'categories' => $endpoint->categories,
                 'tags' => $endpoint->tags,
                 'fields' => $endpoint->fields,
-                'secret' => SecretBox::generate(),
+                'secret' => '',
             ]);
         }
 

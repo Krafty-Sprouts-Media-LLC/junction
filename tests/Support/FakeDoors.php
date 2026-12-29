@@ -97,6 +97,21 @@ final class FakeDoors
                 return 'en-US';
             }
 
+            public function editAddress(string $itemId): string
+            {
+                return 'https://site.example/admin/content/'.$itemId;
+            }
+
+            public function timeZone(): string
+            {
+                return 'UTC';
+            }
+
+            public function languages(): array
+            {
+                return [];
+            }
+
             public function home(): string
             {
                 return 'https://site.example/';

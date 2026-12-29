@@ -43,13 +43,11 @@ final readonly class DeliverJob implements JobHandler
      */
     public function handle(JobContext $context): void
     {
-        $person = $context->personId();
-
         $context->progress(0, 2, __('Making deliveries'));
-        $this->dispatcher->dispatch($person);
+        $this->dispatcher->dispatch($context->personId());
 
         $context->progress(1, 2, __('Sending deliveries'));
-        $tried = $this->sender->send($person);
+        $tried = $this->sender->send();
 
         $context->progress(2, 2, trans_choice('{0} Nothing was due.|{1} Tried one delivery.|[2,*] Tried :count deliveries.', $tried, ['count' => $tried]));
     }

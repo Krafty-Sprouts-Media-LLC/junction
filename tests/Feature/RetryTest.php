@@ -89,3 +89,27 @@ it('fails a delivery at once when its host was never agreed to', function (): vo
     expect(DB::table(DeliveryStore::TABLE)->value('status'))->toBe('failed')
         ->and(DB::table(DeliveryStore::ATTEMPTS)->value('error'))->toContain('agreed');
 });
+
+it('never sends a delivery it can\'t sign', function (): void {
+    $endpoint = Junctions::endpoint();
+    DB::table(EndpointStore::TABLE)->where('id', $endpoint->id)->update(['secret' => 'not readable with this site\'s key']);
+    $this->publish('Unsigned');
+
+    $this->junction->runJob('deliver');
+
+    $this->fake->assertNothingSent();
+    expect(DB::table(DeliveryStore::TABLE)->value('status'))->toBe('failed')
+        ->and(DB::table(DeliveryStore::ATTEMPTS)->value('error'))->toContain('signing secret');
+});
+
+it('tells everyone who manages plugins when it pauses an endpoint', function (): void {
+    $this->junction->changeSettings(['pause_after' => 1]);
+    $second = $this->person('administrator');
+    Junctions::endpoint(['name' => 'Broken flow']);
+    $this->fake->answer(Junctions::HOST, 500);
+    $this->publish('One');
+
+    $this->junction->runJob('deliver');
+
+    expect(DB::table('inbox_items')->where('user_id', $second->id)->get()->toJson())->toContain('Broken flow');
+});

@@ -32,7 +32,8 @@ use Throwable;
 /**
  * One call for each due delivery, within the endpoint's time limit: a 2xx
  * answer delivers it; anything else waits for the next try, until its tries
- * are used. A host nobody agreed to fails at once. An endpoint that fails
+ * are used. A host nobody agreed to fails at once, and so does an endpoint
+ * whose secret is missing or can't be read, since nothing is sent unsigned. An endpoint that fails
  * too often in a row is paused, and the people who manage plugins are told.
  *
  * @since 1.0.0
@@ -58,12 +59,11 @@ final readonly class Sender
     ) {}
 
     /**
-     * Sends what is due, acting for this person, and answers how many
-     * deliveries it tried.
+     * Sends what is due, and answers how many deliveries it tried.
      *
      * @since 1.0.0
      */
-    public function send(string $personId): int
+    public function send(): int
     {
         $started = hrtime(true);
         $tried = 0;
@@ -73,7 +73,7 @@ final readonly class Sender
                 break;
             }
 
-            $this->sendOne($id, $personId);
+            $this->sendOne($id);
             $tried++;
         }
 
@@ -85,7 +85,7 @@ final readonly class Sender
      *
      * @since 1.0.0
      */
-    public function sendOne(string $id, string $personId): void
+    public function sendOne(string $id): void
     {
         $delivery = $this->deliveries->find($id);
         $endpoint = $delivery === null ? null : $this->endpoints->find($delivery['endpoint_id']);
@@ -95,8 +95,6 @@ final readonly class Sender
         }
 
         $attempt = $delivery['attempts'] + 1;
-        $body = Signer::encode($delivery['payload']);
-        $headers = Signer::headers($delivery['id'], $delivery['event'], $endpoint->secret, CarbonImmutable::now()->getTimestamp(), $body);
         $started = hrtime(true);
         $status = null;
         $reply = '';
@@ -104,9 +102,17 @@ final readonly class Sender
         $final = false;
 
         try {
+            if ($endpoint->secret === '') {
+                throw new MissingSecret;
+            }
+
+            $headers = Signer::headers($delivery['id'], $delivery['event'], $endpoint->secret, CarbonImmutable::now()->getTimestamp(), Signer::encode($delivery['payload']));
             $answer = $this->http->postJson($endpoint->url, $delivery['payload'], $headers, max(1, min(10, $endpoint->timeout)));
             $status = $answer->status;
             $reply = self::excerpt($answer->body);
+        } catch (MissingSecret) {
+            $error = __('The endpoint has no signing secret Junction can read, so nothing was sent. Open the endpoint and type its secret again.');
+            $final = true;
         } catch (HostRefused $refused) {
             $error = __('The endpoint’s host isn’t agreed to: list its address under Settings › Junction and agree to it.');
             $final = true;
@@ -137,7 +143,7 @@ final readonly class Sender
         $failures = $this->endpoints->recordFailure($endpoint->id);
 
         if ($failures >= $this->pauseAfter() && $this->endpoints->pause($endpoint->id)) {
-            $this->tellPaused($endpoint, $failures, $personId);
+            $this->tellPaused($endpoint, $failures);
         }
     }
 
@@ -146,10 +152,10 @@ final readonly class Sender
      *
      * @since 1.0.0
      */
-    private function tellPaused(Endpoint $endpoint, int $failures, string $personId): void
+    private function tellPaused(Endpoint $endpoint, int $failures): void
     {
         try {
-            $this->notices->send(self::PAUSED_NOTICE, [$personId], new NoticeMessage(
+            $this->notices->sendToAudience(self::PAUSED_NOTICE, new NoticeMessage(
                 subject: mb_substr(__('Junction paused the endpoint “:name”', ['name' => $endpoint->name]), 0, 120),
                 lines: [
                     mb_substr(__('Its last :count deliveries in a row failed, so Junction stopped sending to :host.', ['count' => $failures, 'host' => $endpoint->host()]), 0, 500),

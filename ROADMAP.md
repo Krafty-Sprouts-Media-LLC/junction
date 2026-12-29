@@ -50,21 +50,16 @@ These can't be built from outside Teme yet. Each is a wall in FINDINGS.md, with 
 | A person invited, a person joined | Hooks for invitations and accepted accounts | Not sent |
 | Featured image address, media file address | A media reader that answers a file's public address | `featured_image` is always `null`; `media.uploaded` has no address |
 | The author when nobody is credited | The item's owner in `ItemSnapshot` | `author` is `null` unless the item credits someone |
-| Every plugin-manager gets the "paused" notice | A way to list the accounts that manage plugins | The notice goes to the administrator who enabled Junction |
+| A secret Junction makes and shows once | The secret store for a plugin whose only secret is in its area form | A person types the secret; it is never shown again |
 | Endpoints' hosts agreed from the endpoint form | `hostsFrom` for an area record's `url` field | Addresses are listed under Settings › Junction first |
 | A per-row "Resend" or "Send test" action | Custom row actions in a plugin's area | Duplicate on a log row resends; a box on the endpoint form sends a test |
 | Sending within seconds | A job queued from a hook listener for a visitor's request | Sent within a minute, by the every-minute schedule |
 
-## Before 1.0.0 ships
-
-- [ ] Show an endpoint's secret once, when it is created or made again, then only "set" with a "make a new secret" box (DECISIONS 12).
-- [ ] README.md, CHANGELOG.md (1.0.0) and CONTRIBUTING.md; then the final REPORT.md (see its "Where work stopped").
-
 ## Tasks
 
-- [ ] Try Junction on the development site once no other session is changing it: add its folder to `TEME_PLUGIN_PATHS`, enable it with `--as`, run `schedule:work` and `queue:work`, send a test to a free endpoint (README.md).
-- [ ] Read the admin area in a browser: the tests call `JunctionArea` directly, since Teme's testing kit can't open a plugin's area.
+- [ ] Try Junction on a real site: enable it, and send a test to a free endpoint.
+- [ ] Read the admin area in a browser.
 - [ ] Drop the placeholder `junction.invalid` from `hosts` when Teme accepts `hostsFrom` alone (FINDINGS H1).
-- [ ] **Check the paused-endpoint notice on the dev site**: pause an endpoint (point it at an address that answers 500), then look for the notice in the administrator's inbox and mail. If it doesn't arrive, find out why (FINDINGS K4); if it does, follow its "Open Junction" button (FINDINGS H5).
+- [ ] Check the paused notice's email and its "Open Junction" button on a real site (FINDINGS H5, K4). A test shows it reaches the inbox.
 - [ ] Translations: copy `lang/en.json` to `lang/<locale>.json` and translate the values.
 - [ ] WordPress import: read a WordPress webhook plugin's settings during an import and offer its addresses as endpoints (the brief marked this as not needed for 1.0.0).

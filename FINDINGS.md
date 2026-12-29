@@ -28,13 +28,13 @@ Found by building against `teme-dev` at Teme `main` (contracts 1.0.0, the site r
 
 **K3. Only content hooks can be fired.** The kit has `publish`, `unpublish` and `trash`. Comments, media, scheduling, restore and delete have no helper. *Did:* hand real hook objects to Junction's listeners through a fake `Hooks`. That tests Junction's mapping, not that Teme fires those hooks when it should.
 
-**K4. A plugin's notices can't be checked from a test.** The kit has no way to read the notices a plugin sent. *Happened:* when an endpoint is paused, Junction calls `Notices::send()` with its own kind. The call raised no error (with Junction's own error handling lifted), yet no mail was captured and the only inbox row was Teme's own "job finished" entry, none of Junction's. *Unknown:* whether delivery is held until a commit that a test's wrapping transaction never reaches, or whether something else stops it. *Did:* nothing more; the pause itself is tested, the notice is not. It must be checked on the dev site (ROADMAP.md tasks).
+**K4. A plugin's notices can't be checked through the kit.** The kit has no way to read the notices a plugin sent. *Did:* the test reads core's `inbox_items` table, and shows that a second administrator gets the paused notice. Its email and its button are unchecked.
 
 ## Walls
 
 **W1. No hook for a person invited or joined.** The brief wanted both events. Teme has no such hook, so Junction sends neither.
 
-**W2. A plugin can't list the people who manage plugins.** The notice kind reaches "people who manage plugins", but `Notices::send()` takes account IDs and `PeopleReader` lists writers only. Junction sends to the one person its job runs as.
+**W2. A plugin couldn't tell everyone who manages plugins.** Solved in developer kit 1.9 by `Notices::sendToAudience()`, which Junction uses.
 
 **W3. A plugin can't listen to every other plugin's hooks.** Teme's own-hooks socket needs the listener to require the plugin it listens to and name each hook, so Junction can't carry "any hook another plugin declares" without each plugin being named in its manifest. *Did, then deferred:* a pull hook, `junction:CollectEvents`, that other plugins answer once a minute. It works and was tested, and returns in 1.2 (ROADMAP.md).
 
@@ -48,6 +48,4 @@ Found by building against `teme-dev` at Teme `main` (contracts 1.0.0, the site r
 
 **W8. An area's rows have only five built-in actions.** Edit, duplicate, enable, disable and delete. Junction wanted "Resend" and "Send test". *Did:* Duplicate on a log row resends it, and a box on the endpoint form sends a test.
 
-**W9. An area form has no secret field.** Junction's per-endpoint secret is a text field, readable by anyone who holds the manage permission (DECISIONS 12). A write-only secret field would let the form show "set" and never the value.
-
-Rechecked on Teme 1.9.1: the runtime secret store does not change the admin form. The `Saved` contract returns only an ID and a changed flag, so Junction cannot show a new secret only after creation or rotation. This is tracked in [Teme #464](https://github.com/temecms/teme/issues/464#issuecomment-7340401386). Until that support lands, the existing form still displays the secret to endpoint managers, and the one-time display remains a release blocker.
+**W9. A plugin can't read its own area secret unless it also declares a secret setting.** Teme 1.20 gave area forms a write-only `secret` field, made and shown once by core (Teme #464). The guide says to read it with `PluginSecretStore::get()`, but Teme 4.12.0 gives that store only to a plugin that declares a setting of type `secret`, and `ManifestValidator` refuses the constructor otherwise. Junction has no such setting to declare, so it can't use the field. *Not yet reported to Teme.* *Did:* a text field that is never filled in again, kept encrypted by Junction (DECISIONS 12). *When it is fixed:* move to the `secret` field, so Teme can make the secret and show it once.
