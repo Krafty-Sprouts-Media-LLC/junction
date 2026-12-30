@@ -48,17 +48,14 @@ These can't be built from outside Teme yet. Each is a wall in FINDINGS.md, with 
 | Feature | What Teme needs to offer | Meanwhile |
 |---|---|---|
 | A person invited, a person joined | Hooks for invitations and accepted accounts | Not sent |
-| Featured image address, media file address | A media reader that answers a file's public address | `featured_image` is always `null`; `media.uploaded` has no address |
-| The author when nobody is credited | The item's owner in `ItemSnapshot` | `author` is `null` unless the item credits someone |
+| A media file's address | A media reader that answers a file's public address | `media.uploaded` has no address |
 | A secret Junction makes and shows once | The secret store for a plugin whose only secret is in its area form | A person types the secret; it is never shown again |
-| Endpoints' hosts agreed from the endpoint form | `hostsFrom` for an area record's `url` field | Addresses are listed under Settings › Junction first |
+| Endpoints' hosts agreed from the endpoint form | `hostsFrom` for an area record's `url` field | Addresses are listed under Junction's Settings tab first |
 | A per-row "Resend" or "Send test" action | Custom row actions in a plugin's area | Duplicate on a log row resends; a box on the endpoint form sends a test |
 | Sending within seconds | A job queued from a hook listener for a visitor's request | Sent within a minute, by the every-minute schedule |
 
 ## Tasks
 
-- [ ] Try Junction on a real site: enable it, and send a test to a free endpoint.
-- [ ] Read the admin area in a browser.
 - [ ] Drop the placeholder `junction.invalid` from `hosts` when Teme accepts `hostsFrom` alone (FINDINGS H1).
 - [ ] Check the paused notice's email and its "Open Junction" button on a real site (FINDINGS H5, K4). A test shows it reaches the inbox.
 - [ ] Translations: copy `lang/en.json` to `lang/<locale>.json` and translate the values.

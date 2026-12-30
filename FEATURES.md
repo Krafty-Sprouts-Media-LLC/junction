@@ -16,7 +16,7 @@ Each feature of the brief, marked:
 | Choose which events it receives | Built |
 | Filter by content type | Built |
 | Filter by category or tag | Planned, 1.1 |
-| The administrator agrees to each outside host | Teme already does this (`hostsFrom`): an address is listed under Settings › Junction, where saving a new host asks for agreement. Every real host is agreed by the administrator: none is agreed in advance. The endpoint form accepts only a host already agreed to under Settings. Teme makes a plugin name one fixed host to enable it, so Junction names an unreachable placeholder, `junction.invalid` (FINDINGS H1). Teme's area forms can't take `hostsFrom` themselves, so that is two steps instead of one (FINDINGS W7). |
+| The administrator agrees to each outside host | Teme already does this (`hostsFrom`): an address is listed in Junction's Settings tab, where saving a new host asks for agreement. Every real host is agreed by the administrator: none is agreed in advance. The endpoint form accepts only a host already agreed to under Settings. Teme makes a plugin name one fixed host to enable it, so Junction names an unreachable placeholder, `junction.invalid` (FINDINGS H1). Teme's area forms can't take `hostsFrom` themselves, so that is two steps instead of one (FINDINGS W7). |
 | A secret for each endpoint, typed by a person and never shown again | Built |
 | Pause, copy and delete endpoints | Built |
 
@@ -39,8 +39,8 @@ Each feature of the brief, marked:
 | JSON, documented for each event | Built, and documented in README.md |
 | An item's id, type, title, address, status, language, dates, terms | Built |
 | An item's excerpt | Built: its excerpt field, or the first 55 words of its body |
-| The author's name | Built for items that credit someone; otherwise `null`. Teme doesn't give the item's owner to plugins (FINDINGS W5). |
-| The featured image address | Can't yet: no contract gives a media file's address, so `featured_image` is always `null` (FINDINGS W4) |
+| The author's name | Built: the people an item credits, or its owner |
+| The featured image's address and alt text | Built, for public items. A media event still carries no address (FINDINGS W4). |
 | Never sent: private fields, content of items readers can't see, passwords, readers' email addresses, secrets | Built, and tested |
 | A field picker for each endpoint | Planned, 1.1 |
 | Slack, Discord, Microsoft Teams and Google Chat formats | Planned, 1.1. Make, Zapier and n8n can turn the JSON into a chat message meanwhile. |

@@ -2,7 +2,7 @@
 
 /**
  * Reads what a payload may add about an item beyond what the hook carried:
- * its categories and tags, author's name and excerpt.
+ * its categories and tags, author's name, excerpt and featured image.
  *
  * @package   KraftySprouts\Junction
  * @author    Krafty Sprouts Media, LLC
@@ -16,6 +16,8 @@ declare(strict_types=1);
 namespace KraftySprouts\Junction\Payload;
 
 use Teme\Contracts\Content\ContentReader;
+use Teme\Contracts\Content\FeaturedImage;
+use Teme\Contracts\Content\ItemCardReader;
 use Teme\Contracts\Content\ItemSnapshot;
 use Teme\Contracts\People\PeopleReader;
 use Throwable;
@@ -24,7 +26,8 @@ use Throwable;
  * Reads an item through ContentReader as the person the deliver job runs
  * for. Its terms are used only to match an endpoint's filters. Its excerpt,
  * terms and author are sent only when the revision read is the very one the
- * hook said is public, so a later unpublished edit never leaves the site.
+ * hook said is public, so a later unpublished edit never leaves the site, and
+ * never for a private or password-protected item.
  *
  * @since 1.0.0
  */
@@ -40,6 +43,7 @@ final class ItemDetails
     public function __construct(
         private readonly ContentReader $content,
         private readonly PeopleReader $people,
+        private readonly ItemCardReader $cards,
     ) {}
 
     /**
@@ -47,7 +51,7 @@ final class ItemDetails
      * each part that can't be read or may not be sent.
      *
      * @param  string|null  $publicRevisionId  the revision the hook said is public; null when the item isn't public
-     * @return array{terms: array<string, list<string>>|null, public: array{author: string|null, excerpt: string|null, terms: array<string, list<string>>}|null}
+     * @return array{terms: array<string, list<string>>|null, public: array{author: string|null, excerpt: string|null, featured_image: string|null, featured_image_alt: string|null, terms: array<string, list<string>>}|null}
      *
      * @since 1.0.0
      */
@@ -61,28 +65,48 @@ final class ItemDetails
 
         $public = $publicRevisionId !== null
             && $snapshot->revisionId === $publicRevisionId
-            && $snapshot->item->status === 'published';
+            && $snapshot->item->status === 'published'
+            && $snapshot->visibility === 'public';
+
+        $image = $public ? $this->image($itemId) : null;
 
         return [
             'terms' => $snapshot->terms,
             'public' => $public ? [
                 'author' => $this->author($snapshot),
                 'excerpt' => self::excerpt($snapshot),
+                'featured_image' => $image?->address,
+                'featured_image_alt' => $image?->alt,
                 'terms' => $snapshot->terms,
             ] : null,
         ];
     }
 
     /**
-     * The credited people's names, joined with commas, or null when the
-     * item credits nobody but its owner, whom no contract names.
+     * The public item's featured image, or null when it has none or it
+     * can't be read: a delivery without a picture is still sent.
+     *
+     * @since 1.0.1
+     */
+    private function image(string $itemId): ?FeaturedImage
+    {
+        try {
+            return $this->cards->card($itemId)->featuredImage;
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * The credited people's names, joined with commas, or the owner's when
+     * the item credits nobody else.
      *
      * @since 1.0.0
      */
     private function author(ItemSnapshot $snapshot): ?string
     {
         if ($snapshot->credits === []) {
-            return null;
+            return $snapshot->ownerName;
         }
 
         $names = $this->names();

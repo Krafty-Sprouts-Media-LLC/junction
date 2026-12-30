@@ -40,7 +40,7 @@ use Teme\Contracts\Settings\SettingsReader;
 /**
  * Core draws every screen; this class hands it rows, figures and values,
  * and stores what core has checked. An endpoint's address must name a host
- * already agreed to under Settings › Junction. A delivery try is read-only:
+ * already agreed to in Junction's Settings tab. A delivery try is read-only:
  * duplicating one sends its delivery again.
  *
  * @since 1.0.0
@@ -126,8 +126,8 @@ final readonly class JunctionArea implements PluginArea
                 'timeout' => $endpoint->timeout,
                 'events' => $endpoint->events,
                 'types' => $endpoint->types,
-                // Write-only: a blank box keeps the saved secret, and no screen shows it.
-                'secret' => '',
+                // Write-only: dots say one is saved, and no screen shows it.
+                'secret' => $endpoint->secret === '' ? '' : SecretBox::MASK,
                 'send_test' => false,
             ];
         }
@@ -274,7 +274,7 @@ final readonly class JunctionArea implements PluginArea
         $host = strtolower((string) parse_url($url, PHP_URL_HOST));
 
         if ($host === '' || ! in_array($host, $this->agreedHosts(), true)) {
-            throw new WriteRefused(__('List :host under Settings › Junction › Endpoint addresses and agree to it first.', ['host' => $host]));
+            throw new WriteRefused(__('List :host in Junction’s Settings tab, under Endpoint addresses, and agree to it first.', ['host' => $host]));
         }
 
         $events = array_values(array_intersect(array_map(strval(...), (array) ($values['events'] ?? $current->events ?? [])), EventNames::builtIn()));
@@ -285,6 +285,12 @@ final readonly class JunctionArea implements PluginArea
         }
 
         $typed = trim((string) ($values['secret'] ?? ''));
+        $typed = $typed === SecretBox::MASK ? '' : $typed;
+
+        if (str_contains($typed, '•')) {
+            throw new WriteRefused(__('Clear the dots before you type a new signing secret.'));
+        }
+
         $secret = $typed === '' ? ($current->secret ?? '') : $typed;
 
         if ($secret === '' || ($typed !== '' && mb_strlen($typed) < SecretBox::SHORTEST)) {

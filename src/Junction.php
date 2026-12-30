@@ -30,6 +30,7 @@ use KraftySprouts\Junction\Storage\EventStore;
 use Teme\Contracts\Admin\HasPluginArea;
 use Teme\Contracts\Admin\PluginArea;
 use Teme\Contracts\Content\ContentReader;
+use Teme\Contracts\Content\ItemCardReader;
 use Teme\Contracts\Hooks\Hooks;
 use Teme\Contracts\Http\OutboundHttp;
 use Teme\Contracts\Jobs\Jobs;
@@ -71,6 +72,7 @@ final class Junction implements HasPluginArea, Plugin, PluginHasJobs
         private readonly OutboundHttp $http,
         private readonly Jobs $jobs,
         private readonly Notices $notices,
+        private readonly ItemCardReader $cards,
     ) {
         $this->endpoints = new EndpointStore;
         $this->events = new EventStore;
@@ -118,7 +120,7 @@ final class Junction implements HasPluginArea, Plugin, PluginHasJobs
      */
     private function dispatcher(): Dispatcher
     {
-        return new Dispatcher($this->events, $this->endpoints, $this->deliveries, new PayloadBuilder, new ItemDetails($this->content, $this->people), $this->site);
+        return new Dispatcher($this->events, $this->endpoints, $this->deliveries, new PayloadBuilder, new ItemDetails($this->content, $this->people, $this->cards), $this->site);
     }
 
     /**

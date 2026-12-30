@@ -114,7 +114,7 @@ final readonly class Sender
             $error = __('The endpoint has no signing secret Junction can read, so nothing was sent. Open the endpoint and type its secret again.');
             $final = true;
         } catch (HostRefused $refused) {
-            $error = __('The endpoint’s host isn’t agreed to: list its address under Settings › Junction and agree to it.');
+            $error = __('The endpoint’s host isn’t agreed to: list its address in Junction’s Settings tab and agree to it.');
             $final = true;
         } catch (AnswerTooLarge) {
             $error = __('The endpoint answered with more than Junction reads.');

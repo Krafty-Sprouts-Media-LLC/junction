@@ -23,7 +23,7 @@ Find Junction in **Plugins › Add plugin**, install it and enable it. It needs 
 
 1. In Junction's **Settings**, add your webhook address under **Endpoint addresses**. Teme asks you to agree to its host: Junction can reach no host you haven't agreed to.
 2. In **Endpoints**, add an endpoint with that address and choose its events.
-3. Type a **signing secret** of 16 to 128 random characters, and give the receiving app the same one. A password manager can make it, or run `openssl rand -hex 32`. Junction never shows it again; to change it, type a new one.
+3. Type a **signing secret** of 16 to 128 random characters, and give the receiving app the same one. A password manager can make it, or run `openssl rand -hex 32`. Junction never shows it again: dots mean one is saved. To change it, clear the dots and type a new one.
 4. Tick **Send a test event when I save**, save, then look in **Delivery log**.
 
 To send a delivery again, choose **Duplicate** on its row in the log. A copied endpoint starts off and without a secret; give it one before you turn it on.
@@ -59,16 +59,17 @@ Each delivery is a JSON `POST`:
             "status": "published",
             "language": "en",
             "published_at": "2026-12-30T09:15:00Z",
-            "author": null,
+            "author": "Ada Lovelace",
             "excerpt": "The first words of the post…",
-            "featured_image": null,
+            "featured_image": "https://example.com/storage/media/hello.webp",
+            "featured_image_alt": "A hand waving",
             "terms": { "category": ["news"] }
         }
     }
 }
 ```
 
-`author`, `excerpt`, `featured_image` and `terms` come only with `item.published` and `item.updated`. For now `featured_image` is always `null`, and `author` is `null` unless the item credits someone.
+`author`, `excerpt`, `featured_image`, `featured_image_alt` and `terms` come only with `item.published` and `item.updated`, and never for a private or password-protected item. Any that an item doesn't have is `null`. The picture is sent as its address, in the format your site keeps it in, often WebP.
 
 Any answer from 200 to 299 counts as delivered.
 
@@ -116,9 +117,9 @@ In a no-code app, this needs a step that can read the raw body. If yours has non
 
 | Permission | Why |
 |---|---|
-| Read content | To hear when items change, and read a published item's excerpt and terms |
+| Read content | To hear when items change, and read a public item's excerpt, picture and terms |
 | Read the media library | To hear when a file is added |
-| Read people | To name the people an item credits |
+| Read people | To name an item's author |
 | Connect to other services | To send deliveries, only to hosts you agree to |
 | Background jobs | To send without making anyone wait |
 | Send notices | To say when an endpoint is paused |
@@ -127,7 +128,7 @@ The list also names one host, `junction.invalid`. Teme needs a plugin that conne
 
 ## Privacy
 
-Junction never sends a draft's text, a comment's text, readers' names or email addresses, passwords or the values of settings. The titles of items do travel, including those of scheduled, trashed and restored items, to the endpoints that ask for those events.
+Junction never sends the text of a draft or of a private or password-protected item, a comment's text, readers' names or email addresses, passwords or the values of settings. The titles of items do travel, including those of private, scheduled, trashed and restored items, to the endpoints that ask for those events.
 
 Endpoints, waiting events and the log are kept in Junction's own tables. Removing the plugin's data deletes them.
 

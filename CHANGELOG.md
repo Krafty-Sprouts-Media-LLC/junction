@@ -2,6 +2,14 @@
 
 All notable changes to Junction. Versions follow semantic versioning.
 
+## 1.0.1 (2026-12-30)
+
+- **Privacy fix:** a private or password-protected item's excerpt, author and terms are no longer sent when it is published or updated. 1.0.0 sent them.
+- Sends a public item's featured image, as `featured_image` and `featured_image_alt`.
+- Sends the owner's name as `author` when an item credits nobody else.
+- An endpoint's form shows dots when a signing secret is saved, and says one is needed.
+- Messages point to Junction's own Settings tab.
+
 ## 1.0.0 (2026-12-30)
 
 The first version.

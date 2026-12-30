@@ -4,7 +4,7 @@
     "code": "junction",
     "label": "Junction",
     "description": "Sends the site's events, signed, to Make, Zapier, n8n, Pipedream or any webhook address an administrator adds and agrees to.",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "requires": {
         "teme": "^1.30"
     },
@@ -369,7 +369,7 @@
                                     "type": "url",
                                     "label": "Address",
                                     "required": true,
-                                    "description": "The webhook address. List it under Settings › Junction first, so you can agree to its host."
+                                    "description": "The webhook address. List it in Junction’s Settings tab first, so you can agree to its host."
                                 },
                                 {
                                     "key": "enabled",
@@ -429,7 +429,7 @@
                                     "type": "text",
                                     "label": "Signing secret",
                                     "maxLength": 128,
-                                    "description": "Junction signs every delivery with this. Type 16 to 128 random characters, and give the receiving app the same ones. It is never shown again: leave the box empty to keep the saved one."
+                                    "description": "Needed. Junction signs every delivery with this: 16 to 128 random characters, which the receiving app needs too. Dots mean one is saved, and it is never shown. To change it, clear the dots and type a new one."
                                 },
                                 {
                                     "key": "send_test",

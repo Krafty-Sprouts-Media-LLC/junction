@@ -28,6 +28,9 @@ final class SecretBox
     /** The fewest characters a signing secret may have. @since 1.0.0 */
     public const int SHORTEST = 16;
 
+    /** What the form shows in place of a saved secret; sent back, it keeps it. @since 1.0.1 */
+    public const string MASK = '••••••••••••••••';
+
     /**
      * The secret encrypted for the table.
      *

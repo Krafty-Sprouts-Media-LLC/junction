@@ -38,9 +38,9 @@ Found by building against `teme-dev` at Teme `main` (contracts 1.0.0, the site r
 
 **W3. A plugin can't listen to every other plugin's hooks.** Teme's own-hooks socket needs the listener to require the plugin it listens to and name each hook, so Junction can't carry "any hook another plugin declares" without each plugin being named in its manifest. *Did, then deferred:* a pull hook, `junction:CollectEvents`, that other plugins answer once a minute. It works and was tested, and returns in 1.2 (ROADMAP.md).
 
-**W4. No media file address, so no featured image.** `MediaRef` has an id, kind, type, file name, title, size and dimensions, but no address, and `ItemSnapshot` names no featured image. `featured_image` is always `null`, and a media event carries no address.
+**W4. No address for a media file.** `MediaRef` has an id, kind, type, file name, title, size and dimensions, but no address, so `media.uploaded` carries none. An item's featured image is solved: kit 1.9's `ItemCardReader` gives its address, which Junction sends since 1.0.1.
 
-**W5. The item's owner isn't given to plugins.** `ItemSnapshot::$credits` is empty when an item credits only its owner, so the author's name is `null` for most items.
+**W5. The item's owner wasn't given to plugins.** Solved in kit 1.9 by `ItemSnapshot::$ownerName`, which Junction uses since 1.0.1.
 
 **W6. A hook listener can't queue a job for a visitor.** `Jobs::queue()` refuses with no signed-in person, and most hooks fire in a visitor's request. *Did:* the outbox and an every-minute job (DECISIONS 4). Deliveries wait up to a minute.
 
@@ -48,4 +48,4 @@ Found by building against `teme-dev` at Teme `main` (contracts 1.0.0, the site r
 
 **W8. An area's rows have only five built-in actions.** Edit, duplicate, enable, disable and delete. Junction wanted "Resend" and "Send test". *Did:* Duplicate on a log row resends it, and a box on the endpoint form sends a test.
 
-**W9. A plugin can't read its own area secret unless it also declares a secret setting.** Teme 1.20 gave area forms a write-only `secret` field, made and shown once by core (Teme #464). The guide says to read it with `PluginSecretStore::get()`, but Teme 4.12.0 gives that store only to a plugin that declares a setting of type `secret`, and `ManifestValidator` refuses the constructor otherwise. Junction has no such setting to declare, so it can't use the field. *Not yet reported to Teme.* *Did:* a text field that is never filled in again, kept encrypted by Junction (DECISIONS 12). *When it is fixed:* move to the `secret` field, so Teme can make the secret and show it once.
+**W9. A plugin can't read its own area secret unless it also declares a secret setting.** Teme 1.20 gave area forms a write-only `secret` field, made and shown once by core (Teme #464). The guide says to read it with `PluginSecretStore::get()`, but Teme 4.12.0 gives that store only to a plugin that declares a setting of type `secret`, and `ManifestValidator` refuses the constructor otherwise. Junction has no such setting to declare, so it can't use the field. Reported as [Teme #2012](https://github.com/temecms/teme/issues/2012). *Did:* a text field that is never filled in again, kept encrypted by Junction (DECISIONS 12). *When it is fixed:* move to the `secret` field, so Teme can make the secret and show it once.

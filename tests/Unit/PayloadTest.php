@@ -18,8 +18,11 @@ use KraftySprouts\Junction\Endpoints\Endpoint;
 use KraftySprouts\Junction\Events\EventNames;
 use KraftySprouts\Junction\Payload\ItemDetails;
 use KraftySprouts\Junction\Payload\PayloadBuilder;
+use Teme\Contracts\Content\ContentReader;
+use Teme\Contracts\Content\ItemCardReader;
 use Teme\Contracts\Content\ItemRef;
 use Teme\Contracts\Content\ItemSnapshot;
+use Teme\Contracts\People\PeopleReader;
 
 function junctionItemData(): array
 {
@@ -40,18 +43,19 @@ function junctionEndpoint(array $overrides = []): Endpoint
 }
 
 it('wraps every event in the same envelope, and never sends the revision', function (): void {
-    $payload = (new PayloadBuilder)->build('item.published', 'ev1', CarbonImmutable::parse('2026-11-17 10:00:01', 'UTC'), junctionItemData(), 'Site', 'https://site.example', ['author' => 'Ada', 'excerpt' => 'Hi', 'terms' => ['category' => ['news']]]);
+    $payload = (new PayloadBuilder)->build('item.published', 'ev1', CarbonImmutable::parse('2026-11-17 10:00:01', 'UTC'), junctionItemData(), 'Site', 'https://site.example', ['author' => 'Ada', 'excerpt' => 'Hi', 'featured_image' => 'https://site.example/a.webp', 'featured_image_alt' => 'A bulb', 'terms' => ['category' => ['news']]]);
 
     expect(array_keys($payload))->toBe(['event', 'event_id', 'occurred_at', 'site', 'data'])
         ->and($payload['occurred_at'])->toBe('2026-11-17T10:00:01Z')
-        ->and(array_keys($payload['data']['item']))->toBe(['id', 'type', 'title', 'url', 'status', 'language', 'published_at', 'author', 'excerpt', 'featured_image', 'terms'])
+        ->and(array_keys($payload['data']['item']))->toBe(['id', 'type', 'title', 'url', 'status', 'language', 'published_at', 'author', 'excerpt', 'featured_image', 'featured_image_alt', 'terms'])
+        ->and($payload['data']['item']['featured_image'])->toBe('https://site.example/a.webp')
         ->and(json_encode($payload))->not->toContain('r1');
 });
 
 it('sends no excerpt, author or terms for an item that is not public', function (): void {
-    $payload = (new PayloadBuilder)->build('item.unpublished', 'ev1', CarbonImmutable::now(), junctionItemData(), 'Site', 'https://site.example', ['author' => 'Ada', 'excerpt' => 'Secret draft words', 'terms' => []]);
+    $payload = (new PayloadBuilder)->build('item.unpublished', 'ev1', CarbonImmutable::now(), junctionItemData(), 'Site', 'https://site.example', ['author' => 'Ada', 'excerpt' => 'Secret draft words', 'featured_image' => 'https://site.example/a.webp', 'featured_image_alt' => null, 'terms' => []]);
 
-    expect($payload['data']['item'])->not->toHaveKeys(['excerpt', 'author', 'terms']);
+    expect($payload['data']['item'])->not->toHaveKeys(['excerpt', 'author', 'featured_image', 'terms']);
 });
 
 it('keeps only the picked item fields, and every one when none was picked', function (): void {
@@ -73,6 +77,17 @@ it('makes an excerpt from the excerpt field, or the body\'s first 55 words', fun
         ->and($fromBody)->toEndWith('…')
         ->and($fromField)->toBe('Short one');
 });
+
+it('gives nothing to send for a private or password-protected item, though it is published', function (string $visibility): void {
+    $item = new ItemRef('i1', 'post', 'T', 'published', 'https://site.example/t/', 'en-US');
+    $content = Mockery::mock(ContentReader::class);
+    $content->shouldReceive('draft')->andReturn(new ItemSnapshot($item, 'r1', 't', [], ['excerpt' => 'For members only'], ['category' => ['news']], [], [], visibility: $visibility));
+
+    $details = (new ItemDetails($content, Mockery::mock(PeopleReader::class), Mockery::mock(ItemCardReader::class)))->read('i1', '1', 'r1');
+
+    expect($details['public'])->toBeNull()
+        ->and($details['terms'])->toBe(['category' => ['news']]);
+})->with(['private', 'protected']);
 
 it('matches events, other plugins\' events and filters', function (): void {
     $endpoint = junctionEndpoint(['otherEvents' => ['shop.order_placed'], 'types' => ['post'], 'categories' => ['news']]);

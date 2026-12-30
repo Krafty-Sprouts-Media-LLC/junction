@@ -1,4 +1,4 @@
-# Report: Junction 1.0.0
+# Report: Junction
 
 `krafty-sprouts/junction` sends a Teme site's events, signed, to Make, Zapier, n8n, Pipedream or any webhook address. It needs developer kit 1.30 or later.
 
@@ -14,7 +14,7 @@ No test touches a real address or a real secret.
 
 ## Not checked yet
 
-Junction hasn't been enabled on a real site or read in a browser, and the paused notice's email and button are unchecked. ROADMAP.md lists these tasks.
+1.0.0 ran on a live Teme 4.12.5 site: a test event and a published post both reached Make. The paused notice's email and button are unchecked.
 
 ## Files
 

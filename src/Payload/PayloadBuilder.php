@@ -21,7 +21,7 @@ use KraftySprouts\Junction\Events\EventNames;
 /**
  * Every payload has the same envelope: the event's name and ID, when it
  * happened, the site, and its data. Only public facts go in: an item's
- * excerpt, author and terms only while the item is public, and never a
+ * excerpt, author, image and terms only while the item is public, and never a
  * password, a reader's email address, a comment's text or a secret.
  *
  * @since 1.0.0
@@ -33,13 +33,13 @@ final class PayloadBuilder
      *
      * @since 1.0.0
      */
-    public const array ITEM_FIELDS = ['id', 'type', 'title', 'url', 'status', 'language', 'published_at', 'scheduled_for', 'author', 'excerpt', 'featured_image', 'terms'];
+    public const array ITEM_FIELDS = ['id', 'type', 'title', 'url', 'status', 'language', 'published_at', 'scheduled_for', 'author', 'excerpt', 'featured_image', 'featured_image_alt', 'terms'];
 
     /**
      * The payload for one recorded event.
      *
      * @param  array<string, mixed>  $data  what the listener recorded
-     * @param  array{author: string|null, excerpt: string|null, terms: array<string, list<string>>}|null  $public  what may be sent about a public item
+     * @param  array{author: string|null, excerpt: string|null, featured_image: string|null, featured_image_alt: string|null, terms: array<string, list<string>>}|null  $public  what may be sent about a public item
      * @return array{event: string, event_id: string, occurred_at: string, site: array{name: string, url: string}, data: array<string, mixed>}
      *
      * @since 1.0.0
@@ -59,7 +59,7 @@ final class PayloadBuilder
      * The data part, by kind of event.
      *
      * @param  array<string, mixed>  $data
-     * @param  array{author: string|null, excerpt: string|null, terms: array<string, list<string>>}|null  $public
+     * @param  array{author: string|null, excerpt: string|null, featured_image: string|null, featured_image_alt: string|null, terms: array<string, list<string>>}|null  $public
      * @return array<string, mixed>
      *
      * @since 1.0.0
@@ -90,8 +90,8 @@ final class PayloadBuilder
         if ($public !== null && in_array($event, [EventNames::ITEM_PUBLISHED, EventNames::ITEM_UPDATED], true)) {
             $out['author'] = $public['author'];
             $out['excerpt'] = $public['excerpt'];
-            // Teme offers plugins no media address yet, so a featured image can't be named (FINDINGS W4).
-            $out['featured_image'] = null;
+            $out['featured_image'] = $public['featured_image'];
+            $out['featured_image_alt'] = $public['featured_image_alt'];
             $out['terms'] = $public['terms'] === [] ? (object) [] : $public['terms'];
         }
 

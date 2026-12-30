@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\DB;
 use KraftySprouts\Junction\Area\JunctionArea;
+use KraftySprouts\Junction\Endpoints\SecretBox;
 use KraftySprouts\Junction\Storage\DeliveryStore;
 use KraftySprouts\Junction\Storage\EndpointStore;
 use KraftySprouts\Junction\Storage\EventStore;
@@ -62,6 +63,19 @@ it('keeps a new endpoint\'s secret encrypted, and never hands it back to the for
         ->and((new EndpointStore)->find($saved->id)->secret)->toBe(Junctions::SECRET);
 });
 
+it('shows dots for a saved secret, which keep it, and refuses dots mixed with letters', function (): void {
+    $id = $this->area->save('endpoint', null, ($this->form)(), $this->context)->id;
+    $shown = $this->area->values('endpoint', $id, $this->context)['secret'];
+
+    expect($shown)->toBe(SecretBox::MASK);
+
+    $this->area->save('endpoint', $id, ($this->form)(['secret' => $shown]), $this->context);
+    expect((new EndpointStore)->find($id)->secret)->toBe(Junctions::SECRET)
+        ->and(fn () => $this->area->save('endpoint', $id, ($this->form)(['secret' => $shown.'and-more-letters']), $this->context))->toThrow(WriteRefused::class, 'Clear')
+        ->and(fn () => $this->area->save('endpoint', null, ($this->form)(['secret' => $shown]), $this->context))->toThrow(WriteRefused::class, 'signing secret')
+        ->and((new EndpointStore)->find($id)->secret)->toBe(Junctions::SECRET);
+});
+
 it('keeps the saved secret when the box is left blank, and replaces it when one is typed', function (): void {
     $id = $this->area->save('endpoint', null, ($this->form)(), $this->context)->id;
 
@@ -86,6 +100,7 @@ it('gives a copy no secret, and won\'t turn it on until it has one', function ()
     $copy = $store->find((string) DB::table(EndpointStore::TABLE)->where('id', '!=', $endpoint->id)->value('id'));
 
     expect($copy->secret)->toBe('')
+        ->and($this->area->values('endpoint', $copy->id, $this->context)['secret'])->toBe('')
         ->and($copy->enabled)->toBeFalse()
         ->and(fn () => $this->area->act('endpoint', 'enable', [$copy->id], $this->context))->toThrow(WriteRefused::class, 'signing secret')
         ->and($store->find($copy->id)->enabled)->toBeFalse();
@@ -103,7 +118,7 @@ it('saves and reads an endpoint through Teme\'s own area, without showing the se
 
 it('refuses an address whose host was not agreed to', function (): void {
     $this->area->save('endpoint', null, ($this->form)(['url' => 'https://elsewhere.example.org/hook']), $this->context);
-})->throws(WriteRefused::class, 'Settings › Junction');
+})->throws(WriteRefused::class, 'Settings tab');
 
 it('refuses an address that is not https', function (): void {
     $this->area->save('endpoint', null, ($this->form)(['url' => 'http://hooks.example.com/junction-test']), $this->context);

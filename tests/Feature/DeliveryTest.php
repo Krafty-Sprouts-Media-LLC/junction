@@ -79,6 +79,23 @@ it('sends a published item, signed, when the deliver job runs', function (): voi
         ->and(DB::table(DeliveryStore::ATTEMPTS)->count())->toBe(1);
 });
 
+it('sends the featured image\'s address and the author, once an item is public', function (): void {
+    Junctions::endpoint();
+    $author = $this->person('editor');
+    $this->publish('With a picture', options: ['author' => $author, 'image' => true]);
+    $this->publish('Without one', options: ['author' => $author]);
+
+    $this->junction->runJob('deliver');
+
+    $items = array_map(fn (SentRequest $request): array => $request->json()['data']['item'], $this->fake->sent(Junctions::HOST));
+    $byTitle = array_column($items, null, 'title');
+
+    expect($byTitle['With a picture']['featured_image'])->toStartWith('http')
+        ->and($byTitle['With a picture'])->toHaveKey('featured_image_alt')
+        ->and($byTitle['With a picture']['author'])->toBeString()->not->toBe('')
+        ->and($byTitle['Without one']['featured_image'])->toBeNull();
+});
+
 it('tells a first publish from an update', function (): void {
     Junctions::endpoint();
     $item = $this->publish('First');
