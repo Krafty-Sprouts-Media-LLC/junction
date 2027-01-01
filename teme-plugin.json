@@ -4,9 +4,9 @@
     "code": "junction",
     "label": "Junction",
     "description": "Sends the site's events, signed, to Make, Zapier, n8n, Pipedream or any webhook address an administrator adds and agrees to.",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "requires": {
-        "teme": "^1.30"
+        "teme": "^1.30 || ^2.0"
     },
     "plugin": "KraftySprouts\\Junction\\Junction",
     "capabilities": [

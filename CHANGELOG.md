@@ -2,6 +2,10 @@
 
 All notable changes to Junction. Versions follow semantic versioning.
 
+## 1.0.2 (2027-01-01)
+
+- Ready for Teme 5. It works on earlier versions as before.
+
 ## 1.0.1 (2026-12-30)
 
 - **Privacy fix:** a private or password-protected item's excerpt, author and terms are no longer sent when it is published or updated. 1.0.0 sent them.
